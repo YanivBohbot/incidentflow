@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" width="1280" height="900" role="img" aria-labelledby="title desc">
+  <title id="title">IncidentFlow system architecture</title>
+  <desc id="desc">The React dashboard calls FastAPI, which saves a PENDING investigation and sends a job to an SQS queue (ElasticMQ locally). A worker claims it with a lease and runs the LangGraph workflow: validate, prepare, investigate, capture the report, an optional human review, finalize. The supervisor agent delegates to five specialist agents through least-privilege MCP tools (Jira, MongoDB, Pinecone, GitHub, CloudWatch). PostgreSQL keeps incidents, investigations, LangGraph checkpoints and confirmed lessons. OpenAI provides the models, LangSmith the traces, Cognito or Keycloak the access tokens.</desc>
+  
+  <style>
+    .t { font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; }
+    .flow { stroke-dasharray: 7 7; animation: dash 1.1s linear infinite; }
+    .flow.slow { animation-duration: 2.2s; }
+    @keyframes dash { to { stroke-dashoffset: -28; } }
+    .pulse { animation: pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pulse { 0%, 100% { opacity: .35; transform: scale(1); } 50% { opacity: 1; transform: scale(1.25); } }
+    @media (prefers-reduced-motion: reduce) { .flow, .pulse, .hl { animation: none !important; } }
+  </style><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity=".10"/></filter><marker id="mBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3B82F6"/></marker><marker id="mViolet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7C3AED"/></marker><marker id="mRose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E11D48"/></marker><marker id="mAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F59E0B"/></marker><marker id="mGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10B981"/></marker><marker id="mGray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker><marker id="mCyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0891B2"/></marker></defs><rect width="1280" height="900" rx="24" fill="#F8FAFC"/>
+<text class="t" x="40" y="54" font-size="28" font-weight="800" fill="#0F172A" text-anchor="start" opacity="1">IncidentFlow — system architecture</text>
+<text class="t" x="40" y="82" font-size="15" font-weight="400" fill="#475569" text-anchor="start" opacity="1">The API answers 202 right away; a worker runs the durable LangGraph investigation and pauses for people.</text>
+<g filter="url(#sh)"><rect x="300" y="112" width="240" height="70" rx="14" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="4 3"/></g>
+<text class="t" x="316" y="142" font-size="16" font-weight="700" fill="#1F2937" text-anchor="start" opacity="1">🔐  Cognito / Keycloak</text>
+<text class="t" x="316" y="165" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start" opacity="1">access tokens</text>
+<g filter="url(#sh)"><rect x="800" y="112" width="210" height="70" rx="14" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="4 3"/></g>
+<text class="t" x="816" y="142" font-size="16" font-weight="700" fill="#1F2937" text-anchor="start" opacity="1">🧠  OpenAI</text>
+<text class="t" x="816" y="165" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start" opacity="1">models · embeddings</text>
+<g filter="url(#sh)"><rect x="1030" y="112" width="210" height="70" rx="14" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="4 3"/></g>
+<text class="t" x="1046" y="142" font-size="16" font-weight="700" fill="#1F2937" text-anchor="start" opacity="1">🔭  LangSmith</text>
+<text class="t" x="1046" y="165" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start" opacity="1">traces · evaluation</text>
+<g filter="url(#sh)"><rect x="40" y="240" width="220" height="300" rx="18" fill="#E8F1FF" stroke="#3B82F6" stroke-width="2"/></g>
+  <text class="t" x="60" y="274" font-size="19" font-weight="700" fill="#1E3A8A" text-anchor="start" opacity="1">🖥️  Dashboard</text>
+  <text class="t" x="60" y="296" font-size="13" font-weight="400" fill="#1E3A8A" text-anchor="start" opacity="0.8">React 19 + Vite · nginx</text>
+<g>
+    <rect x="56" y="316" width="188" height="52" rx="10" fill="#FFFFFF" stroke="#3B82F6" stroke-opacity=".35"/>
+    <rect x="56" y="316" width="6" height="52" rx="3" fill="#3B82F6"/>
+    <text class="t" x="74" y="338" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">Overview</text>
+    <text class="t" x="74" y="357" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">metrics · recent incidents</text>
+  </g>
+<g>
+    <rect x="56" y="372" width="188" height="52" rx="10" fill="#FFFFFF" stroke="#3B82F6" stroke-opacity=".35"/>
+    <rect x="56" y="372" width="6" height="52" rx="3" fill="#3B82F6"/>
+    <text class="t" x="74" y="394" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">Incidents</text>
+    <text class="t" x="74" y="413" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">create · priority · status</text>
+  </g>
+<g>
+    <rect x="56" y="428" width="188" height="52" rx="10" fill="#FFFFFF" stroke="#3B82F6" stroke-opacity=".35"/>
+    <rect x="56" y="428" width="6" height="52" rx="3" fill="#3B82F6"/>
+    <text class="t" x="74" y="450" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">Investigations</text>
+    <text class="t" x="74" y="469" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">live multi-agent trace</text>
+  </g>
+<g>
+    <rect x="56" y="484" width="188" height="52" rx="10" fill="#FFFFFF" stroke="#3B82F6" stroke-opacity=".35"/>
+    <rect x="56" y="484" width="6" height="52" rx="3" fill="#3B82F6"/>
+    <text class="t" x="74" y="506" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">Approvals</text>
+    <text class="t" x="74" y="525" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">reviews · Jira writes</text>
+  </g>
+<g filter="url(#sh)"><rect x="300" y="240" width="240" height="300" rx="18" fill="#F1ECFF" stroke="#7C3AED" stroke-width="2"/></g>
+  <text class="t" x="320" y="274" font-size="19" font-weight="700" fill="#4C1D95" text-anchor="start" opacity="1">⚡  FastAPI</text>
+  <text class="t" x="320" y="296" font-size="13" font-weight="400" fill="#4C1D95" text-anchor="start" opacity="0.8">Pydantic v2 · /api</text>
+<g>
+    <rect x="316" y="316" width="208" height="52" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity=".35"/>
+    <rect x="316" y="316" width="6" height="52" rx="3" fill="#7C3AED"/>
+    <text class="t" x="334" y="338" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">Incidents &amp; history</text>
+    <text class="t" x="334" y="357" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">CRUD · past investigations</text>
+  </g>
+<g>
+    <rect x="316" y="372" width="208" height="52" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity=".35"/>
+    <rect x="316" y="372" width="6" height="52" rx="3" fill="#7C3AED"/>
+    <text class="t" x="334" y="394" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">InvestigationService</text>
+    <text class="t" x="334" y="413" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">PENDING row → job → 202</text>
+  </g>
+<g>
+    <rect x="316" y="428" width="208" height="52" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity=".35"/>
+    <rect x="316" y="428" width="6" height="52" rx="3" fill="#7C3AED"/>
+    <text class="t" x="334" y="450" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">Human review</text>
+    <text class="t" x="334" y="469" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">resolve → re-enqueue</text>
+  </g>
+<g>
+    <rect x="316" y="484" width="208" height="52" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity=".35"/>
+    <rect x="316" y="484" width="6" height="52" rx="3" fill="#7C3AED"/>
+    <text class="t" x="334" y="506" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">Health &amp; metrics</text>
+    <text class="t" x="334" y="525" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">readiness · correlation ids</text>
+  </g>
+<g filter="url(#sh)"><rect x="580" y="240" width="180" height="300" rx="18" fill="#FFF1F2" stroke="#E11D48" stroke-width="2"/></g>
+  <text class="t" x="600" y="274" font-size="19" font-weight="700" fill="#881337" text-anchor="start" opacity="1">📬  Job queue</text>
+  <text class="t" x="600" y="296" font-size="13" font-weight="400" fill="#881337" text-anchor="start" opacity="0.8">SQS · ElasticMQ locally</text>
+<rect x="596" y="326" width="148" height="150" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-opacity=".4"/>
+<rect x="612" y="340" width="116" height="22" rx="5" fill="#E11D48" opacity=".15"/>
+<rect x="612" y="374" width="116" height="22" rx="5" fill="#E11D48" opacity=".15"/>
+<rect x="612" y="408" width="116" height="22" rx="5" fill="#E11D48" opacity=".15"/>
+<rect x="612" y="442" width="116" height="22" rx="5" fill="#E11D48" opacity=".15"/>
+<rect x="0" y="0" width="116" height="22" rx="5" fill="#E11D48" opacity="0"><animateMotion dur="3.6s" begin="0.0s" repeatCount="indefinite" path="M612,340 L612,442"/><animate attributeName="opacity" values="0;.85;.85;0" dur="3.6s" begin="0.0s" repeatCount="indefinite"/></rect>
+<rect x="0" y="0" width="116" height="22" rx="5" fill="#E11D48" opacity="0"><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" path="M612,340 L612,442"/><animate attributeName="opacity" values="0;.85;.85;0" dur="3.6s" begin="1.2s" repeatCount="indefinite"/></rect>
+<rect x="0" y="0" width="116" height="22" rx="5" fill="#E11D48" opacity="0"><animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" path="M612,340 L612,442"/><animate attributeName="opacity" values="0;.85;.85;0" dur="3.6s" begin="2.4s" repeatCount="indefinite"/></rect>
+<text class="t" x="596" y="502" font-size="13" font-weight="600" fill="#881337" text-anchor="start" opacity="1">{ investigation_id }</text>
+<text class="t" x="596" y="522" font-size="12" font-weight="400" fill="#881337" text-anchor="start" opacity="0.8">sweeper re-sends lost jobs</text>
+<g filter="url(#sh)"><rect x="800" y="240" width="440" height="300" rx="18" fill="#FFF4E5" stroke="#F59E0B" stroke-width="2"/></g>
+  <text class="t" x="820" y="274" font-size="19" font-weight="700" fill="#78350F" text-anchor="start" opacity="1">⚙️  Investigation worker</text>
+  <text class="t" x="820" y="296" font-size="13" font-weight="400" fill="#78350F" text-anchor="start" opacity="0.8">lease-fenced · heartbeat · job timeout</text>
+<text class="t" x="820" y="332" font-size="14" font-weight="700" fill="#111827" text-anchor="start" opacity="1">LangGraph workflow</text>
+<rect x="820" y="344" width="62" height="30" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+<text class="t" x="851" y="364" font-size="10.5" font-weight="700" fill="#78350F" text-anchor="middle" opacity="1">validate</text>
+<path d="M882,359 L889,359" stroke="#94A3B8" stroke-width="1.5"/>
+<rect x="889" y="344" width="62" height="30" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+<text class="t" x="920" y="364" font-size="10.5" font-weight="700" fill="#78350F" text-anchor="middle" opacity="1">prepare</text>
+<path d="M951,359 L958,359" stroke="#94A3B8" stroke-width="1.5"/>
+<rect x="958" y="344" width="62" height="30" rx="8" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.5"/>
+<text class="t" x="989" y="364" font-size="10.5" font-weight="700" fill="#164E63" text-anchor="middle" opacity="1">investigate</text>
+<path d="M1020,359 L1027,359" stroke="#94A3B8" stroke-width="1.5"/>
+<rect x="1027" y="344" width="62" height="30" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+<text class="t" x="1058" y="364" font-size="10.5" font-weight="700" fill="#78350F" text-anchor="middle" opacity="1">capture</text>
+<path d="M1089,359 L1096,359" stroke="#94A3B8" stroke-width="1.5"/>
+<rect x="1096" y="344" width="62" height="30" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+<text class="t" x="1127" y="364" font-size="10.5" font-weight="700" fill="#14532D" text-anchor="middle" opacity="1">review</text>
+<path d="M1158,359 L1165,359" stroke="#94A3B8" stroke-width="1.5"/>
+<rect x="1165" y="344" width="62" height="30" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+<text class="t" x="1196" y="364" font-size="10.5" font-weight="700" fill="#78350F" text-anchor="middle" opacity="1">finalize</text>
+<circle r="6" fill="#F59E0B"><animateMotion dur="6s" repeatCount="indefinite" path="M851,386 L1196,386"/></circle>
+<path d="M851,386 L1196,386" stroke="#F59E0B" stroke-opacity=".25" stroke-width="2"/>
+<g>
+    <rect x="816" y="408" width="408" height="52" rx="10" fill="#FFFFFF" stroke="#0891B2" stroke-opacity=".35"/>
+    <rect x="816" y="408" width="6" height="52" rx="3" fill="#0891B2"/>
+    <text class="t" x="834" y="430" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">Supervisor agent (LangChain create_agent)</text>
+    <text class="t" x="834" y="449" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">tool selector ≤ 5 · retry · 2 calls per specialist · typed report</text>
+  </g>
+<g>
+    <rect x="816" y="470" width="408" height="52" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-opacity=".35"/>
+    <rect x="816" y="470" width="6" height="52" rx="3" fill="#16A34A"/>
+    <text class="t" x="834" y="492" font-size="14" font-weight="600" fill="#111827" text-anchor="start" opacity="1">Human-in-the-loop</text>
+    <text class="t" x="834" y="511" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start" opacity="1">report review interrupt · approval before any Jira write</text>
+  </g>
+<circle cx="1204" cy="434" r="7" fill="#0891B2" class="pulse"/>
+<g filter="url(#sh)"><rect x="40" y="610" width="500" height="170" rx="18" fill="#E7F8F0" stroke="#10B981" stroke-width="2"/></g>
+  <text class="t" x="60" y="644" font-size="19" font-weight="700" fill="#064E3B" text-anchor="start" opacity="1">🗄️  PostgreSQL 16</text>
+  <text class="t" x="60" y="666" font-size="13" font-weight="400" fill="#064E3B" text-anchor="start" opacity="0.8">SQLAlchemy 2 · Alembic</text>
+<rect x="60" y="686" width="224" height="32" rx="16" fill="#FFFFFF" stroke="#10B981" stroke-opacity=".5"/>
+<text class="t" x="172" y="707" font-size="13" font-weight="600" fill="#064E3B" text-anchor="middle" opacity="1">incidents</text>
+<rect x="296" y="686" width="224" height="32" rx="16" fill="#FFFFFF" stroke="#10B981" stroke-opacity=".5"/>
+<text class="t" x="408" y="707" font-size="13" font-weight="600" fill="#064E3B" text-anchor="middle" opacity="1">investigations + leases</text>
+<rect x="60" y="730" width="224" height="32" rx="16" fill="#FFFFFF" stroke="#10B981" stroke-opacity=".5"/>
+<text class="t" x="172" y="751" font-size="13" font-weight="600" fill="#064E3B" text-anchor="middle" opacity="1">LangGraph checkpoints</text>
+<rect x="296" y="730" width="224" height="32" rx="16" fill="#FFFFFF" stroke="#10B981" stroke-opacity=".5"/>
+<text class="t" x="408" y="751" font-size="13" font-weight="600" fill="#064E3B" text-anchor="middle" opacity="1">confirmed lessons</text>
+<g filter="url(#sh)"><rect x="580" y="610" width="660" height="170" rx="18" fill="#E6FAFB" stroke="#0891B2" stroke-width="2"/></g>
+  <text class="t" x="600" y="644" font-size="19" font-weight="700" fill="#164E63" text-anchor="start" opacity="1">🕵️  Specialist agents</text>
+  <text class="t" x="600" y="666" font-size="13" font-weight="400" fill="#164E63" text-anchor="start" opacity="0.8">least-privilege MCP tools · evidence wrapped as untrusted</text>
+<rect x="596" y="686" width="118" height="74" rx="12" fill="#FFFFFF" stroke="#0891B2" stroke-opacity=".45"/>
+<text class="t" x="655" y="716" font-size="14" font-weight="700" fill="#111827" text-anchor="middle" opacity="1">IT Ops</text>
+<text class="t" x="655" y="738" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle" opacity="1">Jira MCP</text>
+<circle cx="655" cy="686" r="5" fill="#0891B2" class="pulse" style="animation-delay:0.00s"/>
+<rect x="724" y="686" width="118" height="74" rx="12" fill="#FFFFFF" stroke="#0891B2" stroke-opacity=".45"/>
+<text class="t" x="783" y="716" font-size="14" font-weight="700" fill="#111827" text-anchor="middle" opacity="1">Data</text>
+<text class="t" x="783" y="738" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle" opacity="1">MongoDB MCP</text>
+<circle cx="783" cy="686" r="5" fill="#0891B2" class="pulse" style="animation-delay:0.45s"/>
+<rect x="852" y="686" width="118" height="74" rx="12" fill="#FFFFFF" stroke="#0891B2" stroke-opacity=".45"/>
+<text class="t" x="911" y="716" font-size="14" font-weight="700" fill="#111827" text-anchor="middle" opacity="1">Knowledge</text>
+<text class="t" x="911" y="738" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle" opacity="1">Pinecone</text>
+<circle cx="911" cy="686" r="5" fill="#0891B2" class="pulse" style="animation-delay:0.90s"/>
+<rect x="980" y="686" width="118" height="74" rx="12" fill="#FFFFFF" stroke="#0891B2" stroke-opacity=".45"/>
+<text class="t" x="1039" y="716" font-size="14" font-weight="700" fill="#111827" text-anchor="middle" opacity="1">GitHub</text>
+<text class="t" x="1039" y="738" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle" opacity="1">GitHub MCP</text>
+<circle cx="1039" cy="686" r="5" fill="#0891B2" class="pulse" style="animation-delay:1.35s"/>
+<rect x="1108" y="686" width="118" height="74" rx="12" fill="#FFFFFF" stroke="#0891B2" stroke-opacity=".45"/>
+<text class="t" x="1167" y="716" font-size="14" font-weight="700" fill="#111827" text-anchor="middle" opacity="1">CloudWatch</text>
+<text class="t" x="1167" y="738" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle" opacity="1">CloudWatch MCP</text>
+<circle cx="1167" cy="686" r="5" fill="#0891B2" class="pulse" style="animation-delay:1.80s"/>
+<path d="M260,370 L296,370" fill="none" stroke="#3B82F6" stroke-width="2.5" class="flow" marker-end="url(#mBlue)"/>
+<path d="M300,410 L264,410" fill="none" stroke="#7C3AED" stroke-width="2.5" class="flow slow" marker-end="url(#mViolet)"/>
+<path d="M540,390 L576,390" fill="none" stroke="#7C3AED" stroke-width="2.5" class="flow" marker-end="url(#mViolet)"/>
+<path d="M760,390 L796,390" fill="none" stroke="#E11D48" stroke-width="2.5" class="flow" marker-end="url(#mRose)"/>
+<path d="M1020,540 L1020,606" fill="none" stroke="#0891B2" stroke-width="2.5" class="flow" marker-end="url(#mCyan)"/>
+<path d="M420,540 L420,606" fill="none" stroke="#10B981" stroke-width="2.5" class="flow" marker-end="url(#mGreen)" marker-start="url(#mGreen)"/>
+<path d="M840,540 C840,575 560,560 544,650" fill="none" stroke="#10B981" stroke-width="2.5" class="flow" marker-end="url(#mGreen)" marker-start="url(#mGreen)"/>
+<path d="M420,240 L420,186" fill="none" stroke="#6B7280" stroke-width="2.5" class="flow slow" marker-end="url(#mGray)"/>
+<path d="M905,240 L905,186" fill="none" stroke="#F59E0B" stroke-width="2.5" class="flow" marker-end="url(#mAmber)" marker-start="url(#mAmber)"/>
+<path d="M1135,240 L1135,186" fill="none" stroke="#6B7280" stroke-width="2.5" class="flow slow" marker-end="url(#mGray)"/>
+<g><circle cx="278" cy="346" r="13" fill="#3B82F6"/><text class="t" x="278" y="350.94" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">1</text></g>
+<g><circle cx="558" cy="366" r="13" fill="#7C3AED"/><text class="t" x="558" y="370.94" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">2</text></g>
+<g><circle cx="778" cy="366" r="13" fill="#E11D48"/><text class="t" x="778" y="370.94" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">3</text></g>
+<g><circle cx="1046" cy="575" r="13" fill="#0891B2"/><text class="t" x="1046" y="579.94" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">4</text></g>
+<g><rect x="1085.6" y="565" width="68.8" height="20" rx="10" fill="#FFFFFF" stroke="#0891B2" stroke-opacity=".45"/><text class="t" x="1120" y="580" font-size="12" font-weight="600" fill="#0891B2" text-anchor="middle" opacity="1">delegate</text></g>
+<g><circle cx="700" cy="568" r="13" fill="#10B981"/><text class="t" x="700" y="572.94" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">5</text></g>
+<g><rect x="402.1" y="198" width="35.8" height="20" rx="10" fill="#FFFFFF" stroke="#6B7280" stroke-opacity=".45"/><text class="t" x="420" y="213" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle" opacity="1">JWT</text></g>
+<g><rect x="867.3" y="198" width="75.4" height="20" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-opacity=".45"/><text class="t" x="905" y="213" font-size="12" font-weight="600" fill="#F59E0B" text-anchor="middle" opacity="1">LLM calls</text></g>
+<text class="t" x="40" y="822" font-size="15" font-weight="700" fill="#0F172A" text-anchor="start" opacity="1">How it flows</text>
+<g><circle cx="50" cy="852" r="10" fill="#3B82F6"/><text class="t" x="50" y="855.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">1</text></g>
+<text class="t" x="68" y="857" font-size="13" font-weight="400" fill="#334155" text-anchor="start" opacity="1">declare an incident, follow it live</text>
+<g><circle cx="313" cy="852" r="10" fill="#7C3AED"/><text class="t" x="313" y="855.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">2</text></g>
+<text class="t" x="331" y="857" font-size="13" font-weight="400" fill="#334155" text-anchor="start" opacity="1">PENDING row + job, 202</text>
+<g><circle cx="495.4" cy="852" r="10" fill="#E11D48"/><text class="t" x="495.4" y="855.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">3</text></g>
+<text class="t" x="513.4" y="857" font-size="13" font-weight="400" fill="#334155" text-anchor="start" opacity="1">the worker claims it with a lease</text>
+<g><circle cx="746" cy="852" r="10" fill="#0891B2"/><text class="t" x="746" y="855.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">4</text></g>
+<text class="t" x="764" y="857" font-size="13" font-weight="400" fill="#334155" text-anchor="start" opacity="1">the supervisor delegates to specialists</text>
+<g><circle cx="1033.8" cy="852" r="10" fill="#10B981"/><text class="t" x="1033.8" y="855.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" opacity="1">5</text></g>
+<text class="t" x="1051.8" y="857" font-size="13" font-weight="400" fill="#334155" text-anchor="start" opacity="1">checkpoints survive restarts</text>
+</svg>
